@@ -29,7 +29,7 @@ npm create startup-api [name] [-- <options>]
 | Option              | Description                                                        |
 | :------------------ | :----------------------------------------------------------------- |
 | `name`               | Target directory / project name. Prompted if omitted.            |
-| `--origin <url>`     | Origin URL the worker proxies to. Prompted if omitted.           |
+| `--origin <url>`     | Origin URL the worker proxies to: `https://` (`http://` only to localhost). Prompted if omitted. |
 | `--providers <list>` | Comma-separated login providers to enable: `google`, `twitch`, `patreon`, `atproto`. If omitted, an interactive checkbox list is shown (blank for none). |
 | `--no-install`       | Skip running `npm install` in the new project.                   |
 | `--yes`, `-y`        | Non-interactive; requires `name` and `--origin`.                 |

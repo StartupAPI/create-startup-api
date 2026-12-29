@@ -10,7 +10,8 @@
 # Signs session cookies. Use a long random string; keep it secret.
 SESSION_SECRET=""
 
-# The origin (or other object) this worker proxies back to.
+# The origin this worker proxies back to. Must be https:// (http:// only to
+# localhost).
 ORIGIN_URL=""
 
 # --- Auth providers (optional) --------------------------------------------
