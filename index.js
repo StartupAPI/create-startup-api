@@ -70,10 +70,19 @@ function normalizeOrigin(input) {
   if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
   try {
     const u = new URL(v);
+    if (!isAllowedOrigin(u)) return null;
     return u.toString();
   } catch {
     return null;
   }
+}
+
+// The worker refuses an origin that is not https:// (every path answers 500).
+// Plain http:// is accepted only to this machine, for local development.
+const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]'];
+function isAllowedOrigin(u) {
+  if (u.protocol === 'https:') return true;
+  return u.protocol === 'http:' && LOOPBACK_HOSTNAMES.includes(u.hostname);
 }
 
 function isEmptyDir(dir) {
@@ -427,7 +436,7 @@ async function main() {
     let origin = normalizeOrigin(args.origin);
     while (!origin) {
       if (!canPrompt()) {
-        fail('A valid origin URL is required. Pass it with --origin <url>.');
+        fail('A valid https:// origin URL is required. Pass it with --origin <url>.');
       }
       const answer = await ask(
         `${cyan('?')} Origin URL to proxy to ${dim('(e.g. https://your-app.com)')}: `,
@@ -435,7 +444,7 @@ async function main() {
       );
       origin = normalizeOrigin(answer);
       if (!origin && stdin.isTTY) {
-        console.log(`  ${red('Please enter a valid URL.')}`);
+        console.log(`  ${red('Please enter a valid https:// URL.')}`);
       }
     }
 
@@ -528,6 +537,9 @@ async function main() {
     if (!installed) console.log('    npm install');
     console.log(`    npm run dev            ${dim('# local dev at http://localhost:8787')}`);
     console.log('');
+    console.log(
+      `    npx wrangler r2 bucket create ${pkgName}-images   ${dim('# once: the bucket avatars are stored in')}`,
+    );
     console.log(`    npm run deploy         ${dim('# deploy to Cloudflare')}`);
     console.log(
       `    npx wrangler secret put SESSION_SECRET   ${dim('# set the production session secret')}`,

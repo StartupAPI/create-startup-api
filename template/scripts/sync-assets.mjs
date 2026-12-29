@@ -5,8 +5,9 @@
  *
  * - `public/users/**` is framework-owned and always refreshed to match the
  *   installed package version.
- * - `public/index.html` is seeded once and never overwritten, so your own
- *   landing page is preserved.
+ * - `public/index.html` is seeded once when the package ships one, and never
+ *   overwritten. Packages from 0.14.1 on ship none: `/` is served by your
+ *   origin.
  */
 import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -31,10 +32,12 @@ mkdirSync(destPublic, { recursive: true });
 // Framework-owned assets: keep in lockstep with the installed package.
 cpSync(join(srcPublic, 'users'), join(destPublic, 'users'), { recursive: true });
 
-// Landing page: seed once, never clobber user customizations.
+// Landing page: seed once, never clobber user customizations. The package
+// stopped shipping one in 0.14.1, so there may be nothing to copy.
+const srcIndex = join(srcPublic, 'index.html');
 const destIndex = join(destPublic, 'index.html');
-if (!existsSync(destIndex)) {
-  cpSync(join(srcPublic, 'index.html'), destIndex);
+if (existsSync(srcIndex) && !existsSync(destIndex)) {
+  cpSync(srcIndex, destIndex);
 }
 
 console.log('[sync-assets] Synced framework assets into ./public');

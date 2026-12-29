@@ -36,9 +36,17 @@ supported variables.
 ## Deploy
 
 ```bash
+npx wrangler r2 bucket create __PROJECT_NAME__-images   # once: the bucket avatars are stored in
 npm run deploy
 npx wrangler secret put SESSION_SECRET   # set the production session secret
 ```
+
+The worker answers `500` with a "This site is not fully configured" checklist on
+every path until everything it requires is there: `ORIGIN_URL`, `SESSION_SECRET`
+and the bindings in [wrangler.jsonc](wrangler.jsonc) (the `IMAGE_STORAGE` R2
+bucket, `ASSETS` and the four Durable Objects). A
+[Worker Preview](https://developers.cloudflare.com/workers/configuration/previews/)
+does not inherit bindings: repeat them in a `previews` block if you use previews.
 
 Set `ORIGIN_URL` and any OAuth credentials in the Cloudflare dashboard
 (**Workers & Pages → your worker → Settings → Variables**) or in the `vars`
@@ -57,8 +65,8 @@ __PROVIDER_SECTION__
 
 | Variable                | Required | Description                                                     |
 | :---------------------- | :------- | :-------------------------------------------------------------- |
-| `ORIGIN_URL`            | **Yes**  | Base URL of the origin/object this worker proxies to.           |
-| `SESSION_SECRET`        | **Yes**  | Secret used to sign session cookies (set as a Wrangler secret). |
+| `ORIGIN_URL`            | **Yes**  | Base URL of the origin this worker proxies to. Must be `https://` (`http://` only to localhost). |
+| `SESSION_SECRET`        | **Yes**  | Secret every cookie is encrypted with (set as a Wrangler secret). Changing it logs everyone out. |
 | `USERS_PATH`            | No       | Path for internal assets (default `/users/`).                   |
 | `AUTH_ORIGIN`           | No       | Base URL for OAuth redirects (overrides request origin).        |
 | `GOOGLE_CLIENT_ID`      | No       | Google OAuth2 client ID.                                        |

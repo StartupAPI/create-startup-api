@@ -27,6 +27,6 @@
   ],
   "dependencies": {
     "@clack/prompts": "^1.6.0",
-    "@startup-api/cloudflare": "^0.4.0"
+    "@startup-api/cloudflare": "^0.14.2"
   }
 }
